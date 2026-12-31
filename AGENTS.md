@@ -34,7 +34,7 @@ qa-agent/
 - Chọn `baseURL` theo môi trường (`ENV=dev|prod`); không hardcode URL, credential thật (dùng `.env`) hay dữ liệu động (giá, số SP, slug — đọc từ trang lúc chạy).
 - Selector ưu tiên: `getByRole` > `getByLabel`/`getByPlaceholder` > `data-testid`; tránh XPath/CSS dễ vỡ.
 - Mỗi test độc lập, không phụ thuộc thứ tự chạy; gắn tag `@readonly` (chỉ đọc/điều hướng) hoặc `@mutating` (tạo/sửa dữ liệu) vào tiêu đề test.
-- TC là bảng markdown tại `test-cases/<module>.md` ([product.md](./test-cases/product.md): TC-PROD-01 → 24) — quy tắc: [quy-tac-tc.md](./docs/quy-tac-tc.md) · dữ liệu test: [quy-tac-du-lieu-test.md](./docs/quy-tac-du-lieu-test.md).
+- TC là bảng markdown tại `test-cases/<module>.md` ([product.md](./test-cases/product.md): TC-PROD-01 → 24 · [auth.md](./test-cases/auth.md): TC-AUTH-01 → 24) — quy tắc: [quy-tac-tc.md](./docs/quy-tac-tc.md) · dữ liệu test: [quy-tac-du-lieu-test.md](./docs/quy-tac-du-lieu-test.md).
 - Thiếu thông tin nghiệp vụ → hỏi lại hoặc ghi "chưa xác minh", **không tự tạo business rule**; mâu thuẫn docs ↔ website ↔ TC → báo cáo, không tự sửa.
 
 ## Agent Workflow (Quy trình làm việc của Agent)
