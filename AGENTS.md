@@ -1,51 +1,59 @@
-# AGENTS.md — QA Agent (E-commerce)
+# AGENTS.md — QA E-commerce (WordPress + WooCommerce, theme Botiga)
 
-Hướng dẫn nhanh cho AI agent khi làm việc trong dự án này.
+## Project Context (Tổng quan dự án)
+- Dự án **QA website E-commerce**: tài liệu hóa module → viết test case → tự động hóa UI/E2E bằng **Playwright + TypeScript** (`@playwright/test`); môi trường chính là **DEV**.
+- Phạm vi 8 module: Trang chủ & Điều hướng, Đăng nhập/Đăng ký, Shop & Danh mục, Chi tiết sản phẩm, Giỏ hàng & Mini-cart, Thanh toán, Tìm kiếm, Blog — mục lục: [docs/README.md](./docs/README.md).
+- Tài liệu module: [home](./docs/home.md) · [auth](./docs/auth.md) · [shop](./docs/shop.md) · [product](./docs/product.md) · [cart](./docs/cart.md) · [checkout](./docs/checkout.md) · [search](./docs/search.md) · [blog](./docs/blog.md)
 
-## Dự án
-- Loại: Kiểm thử tự động (QA) cho website **E-commerce**.
-- Phạm vi: UI/E2E — đăng ký/đăng nhập, tìm kiếm, giỏ hàng, thanh toán, đơn hàng.
-- Công cụ: Playwright + TypeScript (`@playwright/test`).
+## Environment Configuration (Môi trường)
+| Môi trường | ENV | URL | Ghi chú |
+| --- | --- | --- | --- |
+| Dev *(mặc định)* | `dev` | <https://ecom-dev.thuchanhtest.com/> | Môi trường kiểm thử chính |
+| Prod | `prod` | <https://ecom.thuchanhtest.com/> | Production (live) — **chỉ read-only** (xem *Production Safety*) |
 
-## Môi trường (liên kết dự án)
+- `playwright.config.ts` nạp `.env` (dotenv), chọn `baseURL` theo `ENV` (`dev` mặc định | `prod`), ghi đè được bằng `BASE_URL`.
+- Lệnh: `npm test` (DEV) · `npm run test:prod` · `npm run test:ui` · `npm run test:headed` · `npm run report` · `npm run typecheck` — cài đặt & lệnh chi tiết: [quy-tac-thuc-thi-va-bao-cao.md](./docs/quy-tac-thuc-thi-va-bao-cao.md).
 
-| Môi trường | URL | Ghi chú |
-| --- | --- | --- |
-| Dev | <https://ecom-dev.thuchanhtest.com/> | Phát triển / kiểm thử |
-| Prod | <https://ecom.thuchanhtest.com/> | Production (live) |
-- Quy tắc viết TC: docs\quy-tac-tc.md
+## Project Structure (Cấu trúc thư mục)
+```text
+qa-agent/
+├── AGENTS.md              # hướng dẫn cho agent (file này)
+├── docs/                  # tài liệu module (README.md) + quy-tac-tc.md, quy-tac-du-lieu-test.md, quy-tac-thuc-thi-va-bao-cao.md
+├── test-cases/            # test case markdown theo module: <module>.md
+├── tests/                 # Playwright specs: <feature>.spec.ts
+│   ├── pages/             # Page Object
+│   └── utils/             # helper dùng chung
+├── playwright.config.ts   # ENV=dev|prod → baseURL, reporter, chặn PROD theo tag
+├── tsconfig.json          # cấu hình TypeScript cho tests
+├── .env.example           # mẫu biến môi trường (copy → .env, KHÔNG commit)
+└── package.json           # scripts: test, test:prod, test:ui, report, typecheck
+```
 
-## Quy ước
-- Test đặt trong `tests/`, tên file `<feature>.spec.ts`.
-- Page Object trong `tests/pages/`, helper trong `tests/utils/`.
-- Chọn `baseURL` theo môi trường (`ENV=dev|prod`), không hardcode URL trong test.
+## General Rules (Quy tắc)
+- Test trong `tests/<feature>.spec.ts`; Page Object `tests/pages/`; helper `tests/utils/`.
+- Chọn `baseURL` theo môi trường (`ENV=dev|prod`); không hardcode URL, credential thật (dùng `.env`) hay dữ liệu động (giá, số SP, slug — đọc từ trang lúc chạy).
 - Selector ưu tiên: `getByRole` > `getByLabel`/`getByPlaceholder` > `data-testid`; tránh XPath/CSS dễ vỡ.
-- Không lưu credential thật trong code — dùng biến môi trường (`.env`).
-- Mỗi test độc lập, không phụ thuộc thứ tự chạy.
-- Test case (TC) viết dạng bảng markdown `| ID | Tiêu đề | Steps | Expected |`, lưu tại `test-cases/<module>.md` — quy tắc: [docs/quy-tac-tc.md](./docs/quy-tac-tc.md).
+- Mỗi test độc lập, không phụ thuộc thứ tự chạy; gắn tag `@readonly` (chỉ đọc/điều hướng) hoặc `@mutating` (tạo/sửa dữ liệu) vào tiêu đề test.
+- TC là bảng markdown tại `test-cases/<module>.md` ([product.md](./test-cases/product.md): TC-PROD-01 → 24) — quy tắc: [quy-tac-tc.md](./docs/quy-tac-tc.md) · dữ liệu test: [quy-tac-du-lieu-test.md](./docs/quy-tac-du-lieu-test.md).
+- Thiếu thông tin nghiệp vụ → hỏi lại hoặc ghi "chưa xác minh", **không tự tạo business rule**; mâu thuẫn docs ↔ website ↔ TC → báo cáo, không tự sửa.
 
-### Feedback loop
-- Khi user điều chỉnh lại yêu cầu/cách làm, chủ động rút ra kinh nghiệm và đề xuất thêm mới hoặc chỉnh sửa quy ước trong `AGENTS.md`.
+## Agent Workflow (Quy trình làm việc của Agent)
+1. Đọc yêu cầu người dùng → xác định đầu ra cần giao.
+2. Xác định module liên quan ([docs/README.md](./docs/README.md)).
+3. Đọc tài liệu nghiệp vụ `docs/<module>.md` + quy tắc liên quan — **bắt buộc**.
+4. Đọc test case hiện có `test-cases/<module>.md` — **bắt buộc**, để không trùng ID/nội dung.
+5. Phân tích requirement → liệt kê tình huống kiểm thử (happy path, validation/bắt buộc, biên, lỗi).
+6. Thiết kế/cập nhật test case → kiểm tra automation hiện có → viết/cập nhật Playwright test.
+7. Chạy trên **DEV** → phân tích kết quả (trạng thái + phân loại nguyên nhân) → thu thập bằng chứng nếu FAIL.
+8. Báo cáo: việc đã làm, kết quả thực tế, bằng chứng, rủi ro & câu hỏi còn mở.
 
-## Docs (tài liệu module)
-Mục lục tổng: [docs/README.md](./docs/README.md) — mỗi module 1 file (40–60 dòng, có Mục lục riêng).
+## Production Safety (An toàn môi trường DEV và PROD)
+- **DEV (mặc định)**: được phép tạo dữ liệu test trong phạm vi dự án; **PROD chỉ read-only**: không đăng ký tài khoản, không tạo đơn/thanh toán, không thay đổi dữ liệu sản phẩm hay cấu hình, không chạy test có side effect khi chưa được xác nhận.
+- Cơ chế thực thi: khi `ENV=prod`, `playwright.config.ts` chỉ chạy test có tag `@readonly` trong tiêu đề (`grep`) → test `@mutating` bị chặn.
+- Vượt chặn chỉ khi được người phụ trách xác nhận và đặt `ALLOW_PROD_MUTATION=true`; không tự đổi cấu hình PROD (URL, flag, credential).
+- Không xoá/thay đổi dữ liệu có thể ảnh hưởng người dùng thật.
 
-- [Trang chủ](./docs/home.md) · [Đăng nhập/Đăng ký](./docs/auth.md) · [Shop](./docs/shop.md) · [Chi tiết SP](./docs/product.md) · [Giỏ hàng](./docs/cart.md) · [Thanh toán](./docs/checkout.md) · [Tìm kiếm](./docs/search.md) · [Blog](./docs/blog.md)
-
-## Test cases
-Thư mục `test-cases/` — mỗi module 1 file markdown, cùng tên với docs module:
-
-- [Product](./test-cases/product.md) (TC-PROD-01 → TC-PROD-24)
-
-## Lệnh thường dùng
-
-| Lệnh | Mô tả |
-| --- | --- |
-| `npx playwright test` | Chạy toàn bộ test |
-| `npx playwright test --ui` | Chạy ở chế độ UI |
-| `npx playwright test tests/<file>.spec.ts` | Chạy 1 file test |
-| `npx playwright show-report` | Xem báo cáo HTML |
-
-## Trước khi báo hoàn thành
-- Chạy test liên quan (hoặc `npx playwright test`) và đảm bảo pass.
-- Không commit `test-results/`, `playwright-report/`, `.env`.
+## Completion Criteria (Trước khi báo hoàn thành)
+- Chạy `npm run typecheck` và test liên quan (hoặc `npm test` — **DEV**) — đảm bảo pass.
+- Chỉ báo PASS cho test đã thực sự chạy và đạt Expected Result; còn lại ghi BLOCKED/NOT RUN/SKIPPED kèm lý do.
+- FAIL phải có bằng chứng (`test-results/`, `playwright-report/`) + phân loại nguyên nhân; không commit `test-results/`, `playwright-report/`, `.env`.

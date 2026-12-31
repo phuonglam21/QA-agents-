@@ -35,8 +35,15 @@ Mỗi module là 1 file ngắn (40–60 dòng), có **Mục lục** riêng và �
 | Form tìm kiếm | `.woocommerce-product-search` → `input[name="s"]` |
 | Thông báo | `.woocommerce-notices-wrapper` |
 
+## Quy tắc & hướng dẫn làm việc (không phải module)
+| Tài liệu | Nội dung |
+| --- | --- |
+| [quy-tac-tc.md](./quy-tac-tc.md) | Quy tắc viết & quản lý test case trong `test-cases/<module>.md` |
+| [quy-tac-du-lieu-test.md](./quy-tac-du-lieu-test.md) | Quản lý dữ liệu kiểm thử: tài khoản, SP, giỏ/đơn, parallel, cleanup |
+| [quy-tac-thuc-thi-va-bao-cao.md](./quy-tac-thuc-thi-va-bao-cao.md) | Cài đặt & lệnh chạy, trạng thái thực thi, phân loại nguyên nhân, bằng chứng, báo cáo, feedback loop |
+
 ## Quy ước viết docs
-- Mỗi file ≤ 60 dòng, mở đầu bằng **Mục lục** có anchor `#...`.
+- File module (`docs/<module>.md`) ≤ 60 dòng, mở đầu bằng **Mục lục** có anchor `#...` (tài liệu quy tắc ở trên có thể dài hơn nếu cần đủ thông tin).
 - Ghi URL, thành phần UI, selector ưu tiên (`getByRole`/`getByLabel`) và luồng test.
 - Phát hiện module mới → thêm `docs/<module>.md` + link tại đây và trong `AGENTS.md`.
 - Không hardcode dữ liệu thay đổi được (giá, số lượng SP) — chỉ ghi tham chiếu.
